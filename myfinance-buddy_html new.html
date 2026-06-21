@@ -1,0 +1,949 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head><base href="https://d16ilfvy4mv02r.cloudfront.net/workspaces/ZAhbY43inTOTiOPpkP9su34csQ78LqnN/b7b3d41a-02c1-4d4e-b936-9f2de7111a57/files/">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MyFinance Buddy</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root {
+    --primary: #6366f1;
+    --primary-light: #818cf8;
+    --primary-dark: #4f46e5;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --sidebar: #1e1b4b;
+    --sidebar-text: #c7d2fe;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 14px;
+    --shadow: 0 4px 24px rgba(99,102,241,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 240px; min-height: 100vh; background: var(--sidebar);
+    display: flex; flex-direction: column; padding: 24px 0; position: fixed; left: 0; top: 0; z-index: 100;
+  }
+  .sidebar-logo { padding: 0 24px 28px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .sidebar-logo h1 { font-size: 20px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px; }
+  .sidebar-logo span { font-size: 22px; }
+  .sidebar-logo p { font-size: 11px; color: var(--sidebar-text); margin-top: 2px; }
+  .sidebar-nav { padding: 20px 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+    border-radius: 10px; cursor: pointer; color: var(--sidebar-text);
+    font-size: 14px; font-weight: 500; transition: all 0.2s;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .nav-item.active { background: var(--primary); color: #fff; }
+  .nav-item .icon { font-size: 18px; width: 22px; text-align: center; }
+  .sidebar-footer { padding: 16px 24px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .user-info { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg,#818cf8,#6366f1); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 14px; }
+  .user-name { font-size: 13px; font-weight: 600; color: #fff; }
+  .user-role { font-size: 11px; color: var(--sidebar-text); }
+
+  /* ── Main ── */
+  .main { margin-left: 240px; flex: 1; padding: 32px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+  .topbar h2 { font-size: 24px; font-weight: 800; }
+  .topbar-right { display: flex; gap: 12px; align-items: center; }
+  .btn { padding: 10px 20px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn-outline:hover { background: var(--primary); color: #fff; }
+  .month-badge { background: var(--primary-light); color: #fff; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+
+  /* ── Cards ── */
+  .card { background: var(--card); border-radius: var(--radius); padding: 22px 24px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+
+  /* ── KPI Grid ── */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 24px; }
+  .kpi-card { background: var(--card); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .kpi-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 12px; }
+  .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi-value { font-size: 28px; font-weight: 800; margin: 4px 0; }
+  .kpi-change { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+  .up { color: var(--success); }
+  .down { color: var(--danger); }
+  .warn { color: var(--warning); }
+
+  /* ── Charts ── */
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px; }
+  .chart-full { margin-bottom: 24px; }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+  .chart-wrap { position: relative; height: 220px; }
+
+  /* ── Progress bars ── */
+  .progress-list { display: flex; flex-direction: column; gap: 14px; }
+  .progress-item { }
+  .progress-meta { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px; }
+  .progress-bar-bg { background: var(--border); border-radius: 99px; height: 8px; }
+  .progress-bar-fill { height: 8px; border-radius: 99px; transition: width 1s ease; }
+
+  /* ── Two-column layout ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 24px; }
+
+  /* ── Transaction Table ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+  tbody tr { border-bottom: 1px solid #f1f5f9; transition: background 0.15s; }
+  tbody tr:hover { background: #f8fafc; }
+  tbody td { padding: 11px 12px; }
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .tag-green { background: #dcfce7; color: #15803d; }
+  .tag-red { background: #fee2e2; color: #b91c1c; }
+  .tag-blue { background: #dbeafe; color: #1d4ed8; }
+  .tag-purple { background: #ede9fe; color: #6d28d9; }
+  .tag-orange { background: #ffedd5; color: #c2410c; }
+
+  /* ── Budget section ── */
+  .budget-category { display: flex; flex-direction: column; gap: 16px; }
+  .budget-row { }
+  .budget-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .budget-name { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .budget-amounts { font-size: 12px; color: var(--text-muted); }
+
+  /* ── Alerts ── */
+  .alert { padding: 12px 16px; border-radius: 10px; font-size: 13px; font-weight: 500; display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+  .alert-warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+  .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+  .alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+
+  /* ── Bills ── */
+  .bill-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+  .bill-item:last-child { border-bottom: none; }
+  .bill-left { display: flex; align-items: center; gap: 12px; }
+  .bill-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .bill-name { font-size: 14px; font-weight: 600; }
+  .bill-due { font-size: 12px; color: var(--text-muted); }
+  .bill-amount { font-size: 15px; font-weight: 700; }
+
+  /* ── Tips ── */
+  .tips-list { display: flex; flex-direction: column; gap: 12px; }
+  .tip { background: linear-gradient(135deg,#f0f9ff,#e0f2fe); border: 1px solid #bae6fd; border-radius: 10px; padding: 14px; }
+  .tip-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; color: var(--primary-dark); }
+  .tip-text { font-size: 12px; color: #0369a1; line-height: 1.5; }
+
+  /* ── Page visibility ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── Add Transaction Modal ── */
+  .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; align-items: center; justify-content: center; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #fff; border-radius: 16px; padding: 30px; width: 440px; max-width: 95vw; }
+  .modal h3 { font-size: 18px; font-weight: 800; margin-bottom: 20px; }
+  .form-row { margin-bottom: 14px; }
+  .form-row label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 6px; }
+  .form-row input, .form-row select { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; transition: border 0.2s; }
+  .form-row input:focus, .form-row select:focus { border-color: var(--primary); }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+  .modal-actions .btn { flex: 1; }
+
+  /* ── Score ── */
+  .score-circle { width: 120px; height: 120px; border-radius: 50%; background: conic-gradient(#22c55e 0deg 270deg, #e2e8f0 270deg); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; position: relative; }
+  .score-inner { width: 88px; height: 88px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .score-num { font-size: 28px; font-weight: 900; color: var(--primary); }
+  .score-lbl { font-size: 10px; color: var(--text-muted); font-weight: 600; }
+
+  @media (max-width: 900px) {
+    .sidebar { width: 64px; }
+    .sidebar-logo p, .nav-item span:last-child, .user-name, .user-role, .sidebar-logo h1 span:last-child { display: none; }
+    .main { margin-left: 64px; padding: 20px; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .charts-grid, .two-col, .three-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1><span>💰</span> <span>MyFinance</span></h1>
+    <p>Buddy — Smart Finance</p>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="icon">🏠</span><span>Dashboard</span></div>
+    <div class="nav-item" onclick="showPage('transactions',this)"><span class="icon">💳</span><span>Transactions</span></div>
+    <div class="nav-item" onclick="showPage('budget',this)"><span class="icon">📊</span><span>Budget</span></div>
+    <div class="nav-item" onclick="showPage('savings',this)"><span class="icon">🎯</span><span>Savings Goals</span></div>
+    <div class="nav-item" onclick="showPage('bills',this)"><span class="icon">🔔</span><span>Bill Reminders</span></div>
+    <div class="nav-item" onclick="showPage('reports',this)"><span class="icon">📈</span><span>Reports</span></div>
+    <div class="nav-item" onclick="showPage('learn',this)"><span class="icon">📚</span><span>Learn</span></div>
+    <div class="nav-item" onclick="showPage('banks',this)"><span class="icon">🏦</span><span>Bank Accounts</span></div>
+    <div class="nav-item" onclick="showPage('settings',this)"><span class="icon">⚙️</span><span>Settings</span></div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="avatar">JD</div>
+      <div>
+        <div class="user-name">Jane Doe</div>
+        <div class="user-role">Premium ⭐</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="main">
+
+  <!-- ── DASHBOARD ── -->
+  <div id="page-dashboard" class="page active">
+    <div class="topbar">
+      <div>
+        <h2>Good morning, Jane 👋</h2>
+        <p style="color:var(--text-muted);font-size:14px;margin-top:2px;">Here's your financial overview for June 2025</p>
+      </div>
+      <div class="topbar-right">
+        <span class="month-badge">📅 June 2025</span>
+        <button class="btn btn-primary" onclick="openModal()">+ Add Transaction</button>
+      </div>
+    </div>
+
+    <div class="alert alert-warn">⚠️ <strong>Budget Alert:</strong> You're 82% through your Entertainment budget. $68 remaining for June.</div>
+
+    <!-- KPI cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#f0fdf4;">💵</div>
+        <div class="kpi-label">Total Income</div>
+        <div class="kpi-value">$8,450</div>
+        <div class="kpi-change up">▲ +12.4% vs May</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#fef2f2;">💸</div>
+        <div class="kpi-label">Total Expenses</div>
+        <div class="kpi-value">$5,230</div>
+        <div class="kpi-change down">▲ +3.1% vs May</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#eff6ff;">🏦</div>
+        <div class="kpi-label">Net Savings</div>
+        <div class="kpi-value">$3,220</div>
+        <div class="kpi-change up">▲ Saved 38% of income</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#faf5ff;">📊</div>
+        <div class="kpi-label">Budget Used</div>
+        <div class="kpi-value">62%</div>
+        <div class="kpi-change warn">⚡ 18 days left</div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid">
+      <div class="card">
+        <div class="card-title">Income vs Expenses <span style="font-size:12px;color:var(--text-muted);font-weight:500">Last 6 months</span></div>
+        <div class="chart-wrap"><canvas id="lineChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Spending by Category <span style="font-size:12px;color:var(--text-muted);font-weight:500">June 2025</span></div>
+        <div class="chart-wrap"><canvas id="doughnutChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="card">
+      <div class="card-title">Recent Transactions <button class="btn btn-outline" style="padding:6px 14px;font-size:12px;" onclick="showPage('transactions',null)">View All →</button></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Description</th><th>Category</th><th>Date</th><th>Amount</th><th>Type</th></tr></thead>
+          <tbody>
+            <tr><td>🛒 Whole Foods</td><td><span class="tag tag-green">Groceries</span></td><td>Jun 18</td><td style="font-weight:700;color:var(--danger)">-$124.50</td><td><span class="tag tag-red">Expense</span></td></tr>
+            <tr><td>💼 Salary Deposit</td><td><span class="tag tag-blue">Income</span></td><td>Jun 15</td><td style="font-weight:700;color:var(--success)">+$4,225.00</td><td><span class="tag tag-green">Income</span></td></tr>
+            <tr><td>🎬 Netflix</td><td><span class="tag tag-purple">Entertainment</span></td><td>Jun 14</td><td style="font-weight:700;color:var(--danger)">-$15.99</td><td><span class="tag tag-red">Expense</span></td></tr>
+            <tr><td>⚡ Electric Bill</td><td><span class="tag tag-orange">Bills</span></td><td>Jun 12</td><td style="font-weight:700;color:var(--danger)">-$98.40</td><td><span class="tag tag-red">Expense</span></td></tr>
+            <tr><td>🍔 Chipotle</td><td><span class="tag tag-orange">Dining</span></td><td>Jun 11</td><td style="font-weight:700;color:var(--danger)">-$14.75</td><td><span class="tag tag-red">Expense</span></td></tr>
+            <tr><td>🎵 Freelance Payment</td><td><span class="tag tag-blue">Income</span></td><td>Jun 10</td><td style="font-weight:700;color:var(--success)">+$800.00</td><td><span class="tag tag-green">Income</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TRANSACTIONS ── -->
+  <div id="page-transactions" class="page">
+    <div class="topbar">
+      <div><h2>All Transactions</h2><p style="color:var(--text-muted);font-size:14px;">Complete income & expense history</p></div>
+      <button class="btn btn-primary" onclick="openModal()">+ Add Transaction</button>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px;">
+        Filter: 
+        <select style="margin-left:8px;padding:6px 12px;border-radius:8px;border:1px solid var(--border);font-size:13px;">
+          <option>All Categories</option><option>Income</option><option>Groceries</option><option>Bills</option><option>Entertainment</option><option>Dining</option><option>Transport</option>
+        </select>
+        <select style="margin-left:8px;padding:6px 12px;border-radius:8px;border:1px solid var(--border);font-size:13px;">
+          <option>June 2025</option><option>May 2025</option><option>April 2025</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Description</th><th>Category</th><th>Date</th><th>Payment Method</th><th>Amount</th></tr></thead>
+          <tbody id="all-transactions">
+            <tr><td>🛒 Whole Foods Market</td><td><span class="tag tag-green">Groceries</span></td><td>Jun 18, 2025</td><td>Credit Card</td><td style="font-weight:700;color:var(--danger)">-$124.50</td></tr>
+            <tr><td>💼 Salary Deposit</td><td><span class="tag tag-blue">Income</span></td><td>Jun 15, 2025</td><td>Direct Deposit</td><td style="font-weight:700;color:var(--success)">+$4,225.00</td></tr>
+            <tr><td>🎬 Netflix Subscription</td><td><span class="tag tag-purple">Entertainment</span></td><td>Jun 14, 2025</td><td>Credit Card</td><td style="font-weight:700;color:var(--danger)">-$15.99</td></tr>
+            <tr><td>⚡ Electric Bill</td><td><span class="tag tag-orange">Bills</span></td><td>Jun 12, 2025</td><td>Bank Transfer</td><td style="font-weight:700;color:var(--danger)">-$98.40</td></tr>
+            <tr><td>🍔 Chipotle Mexican Grill</td><td><span class="tag tag-orange">Dining</span></td><td>Jun 11, 2025</td><td>Debit Card</td><td style="font-weight:700;color:var(--danger)">-$14.75</td></tr>
+            <tr><td>🎵 Freelance Payment</td><td><span class="tag tag-blue">Income</span></td><td>Jun 10, 2025</td><td>PayPal</td><td style="font-weight:700;color:var(--success)">+$800.00</td></tr>
+            <tr><td>🚗 Uber Ride</td><td><span class="tag tag-purple">Transport</span></td><td>Jun 9, 2025</td><td>Credit Card</td><td style="font-weight:700;color:var(--danger)">-$22.30</td></tr>
+            <tr><td>🏋️ Planet Fitness</td><td><span class="tag tag-green">Health</span></td><td>Jun 8, 2025</td><td>Credit Card</td><td style="font-weight:700;color:var(--danger)">-$24.99</td></tr>
+            <tr><td>☕ Starbucks</td><td><span class="tag tag-orange">Dining</span></td><td>Jun 7, 2025</td><td>Debit Card</td><td style="font-weight:700;color:var(--danger)">-$6.80</td></tr>
+            <tr><td>🏠 Rent Payment</td><td><span class="tag tag-orange">Bills</span></td><td>Jun 1, 2025</td><td>Bank Transfer</td><td style="font-weight:700;color:var(--danger)">-$1,500.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BUDGET ── -->
+  <div id="page-budget" class="page">
+    <div class="topbar">
+      <div><h2>Monthly Budget</h2><p style="color:var(--text-muted);font-size:14px;">Track spending against your budgets — June 2025</p></div>
+      <button class="btn btn-primary">+ Set Budget</button>
+    </div>
+    <div class="alert alert-warn">⚠️ <strong>Entertainment</strong> is at 82% of budget. Consider reducing spending.</div>
+    <div class="alert alert-success">✅ <strong>Groceries</strong> budget is on track — you're well within limits!</div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Budget by Category</div>
+        <div class="budget-category">
+          <div class="budget-row">
+            <div class="budget-meta"><span class="budget-name">🏠 Rent & Housing</span><span class="budget-amounts">$1,500 / $1,500</span></div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:100%;background:var(--danger)"></div></div>
+          </div>
+          <div class="budget-row">
+            <div class="budget-meta"><span class="budget-name">🛒 Groceries</span><span class="budget-amounts">$420 / $600</span></div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:70%;background:var(--success)"></div></div>
+          </div>
+          <div class="budget-row">
+            <div class="budget-meta"><span class="budget-name">🍽️ Dining Out</span><span class="budget-amounts">$340 / $400</span></div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:85%;background:var(--warning)"></div></div>
+          </div>
+          <div class="budget-row">
+            <div class="budget-meta"><span class="budget-name">🎬 Entertainment</span><span class="budget-amounts">$272 / $330</span></div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:82%;background:var(--warning)"></div></div>
+          </div>
+          <div class="budget-row">
+            <div class="budget-meta"><span class="budget-name">🚗 Transport</span><span class="budget-amounts">$180 / $300</span></div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:60%;background:var(--success)"></div></div>
+          </div>
+          <div class="budget-row">
+            <div class="budget-meta"><span class="budget-name">💊 Health</span><span class="budget-amounts">$95 / $200</span></div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:47%;background:var(--success)"></div></div>
+          </div>
+          <div class="budget-row">
+            <div class="budget-meta"><span class="budget-name">🛍️ Shopping</span><span class="budget-amounts">$310 / $400</span></div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:77%;background:var(--warning)"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Overall Budget Usage</div>
+        <div class="chart-wrap"><canvas id="budgetDonut"></canvas></div>
+        <div style="text-align:center;margin-top:12px;">
+          <p style="font-size:13px;color:var(--text-muted)">Total Budget: <strong>$3,730</strong> &nbsp;|&nbsp; Used: <strong>$3,117</strong> &nbsp;|&nbsp; Remaining: <strong>$613</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SAVINGS ── -->
+  <div id="page-savings" class="page">
+    <div class="topbar">
+      <div><h2>Savings Goals</h2><p style="color:var(--text-muted);font-size:14px;">Set goals and track your progress</p></div>
+      <button class="btn btn-primary">+ Add Goal</button>
+    </div>
+    <div class="three-col">
+      <div class="card">
+        <div style="font-size:32px;text-align:center;margin-bottom:8px;">🏖️</div>
+        <div style="text-align:center;font-weight:800;font-size:16px;margin-bottom:4px;">Vacation Fund</div>
+        <div style="text-align:center;font-size:13px;color:var(--text-muted);margin-bottom:14px;">Target: Jul 2026</div>
+        <div class="score-circle" style="background:conic-gradient(#6366f1 0deg 144deg,#e2e8f0 144deg)">
+          <div class="score-inner"><span class="score-num" style="font-size:22px">40%</span><span class="score-lbl">complete</span></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin:14px 0 10px;">
+          <span>Saved: <strong>$2,000</strong></span><span>Goal: <strong>$5,000</strong></span>
+        </div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:40%;background:var(--primary)"></div></div>
+        <button class="btn btn-outline" style="width:100%;margin-top:14px;">+ Add Funds</button>
+      </div>
+      <div class="card">
+        <div style="font-size:32px;text-align:center;margin-bottom:8px;">🚨</div>
+        <div style="text-align:center;font-weight:800;font-size:16px;margin-bottom:4px;">Emergency Fund</div>
+        <div style="text-align:center;font-size:13px;color:var(--text-muted);margin-bottom:14px;">Target: Dec 2025</div>
+        <div class="score-circle" style="background:conic-gradient(#22c55e 0deg 306deg,#e2e8f0 306deg)">
+          <div class="score-inner"><span class="score-num" style="font-size:22px;color:#22c55e">85%</span><span class="score-lbl">complete</span></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin:14px 0 10px;">
+          <span>Saved: <strong>$8,500</strong></span><span>Goal: <strong>$10,000</strong></span>
+        </div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:85%;background:var(--success)"></div></div>
+        <button class="btn btn-outline" style="width:100%;margin-top:14px;">+ Add Funds</button>
+      </div>
+      <div class="card">
+        <div style="font-size:32px;text-align:center;margin-bottom:8px;">🚗</div>
+        <div style="text-align:center;font-weight:800;font-size:16px;margin-bottom:4px;">New Car</div>
+        <div style="text-align:center;font-size:13px;color:var(--text-muted);margin-bottom:14px;">Target: Jun 2027</div>
+        <div class="score-circle" style="background:conic-gradient(#f59e0b 0deg 100deg,#e2e8f0 100deg)">
+          <div class="score-inner"><span class="score-num" style="font-size:22px;color:#f59e0b">28%</span><span class="score-lbl">complete</span></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin:14px 0 10px;">
+          <span>Saved: <strong>$4,200</strong></span><span>Goal: <strong>$15,000</strong></span>
+        </div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:28%;background:var(--warning)"></div></div>
+        <button class="btn btn-outline" style="width:100%;margin-top:14px;">+ Add Funds</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Savings Growth — All Goals</div>
+      <div class="chart-wrap"><canvas id="savingsBar"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ── BILLS ── -->
+  <div id="page-bills" class="page">
+    <div class="topbar">
+      <div><h2>Bill Reminders</h2><p style="color:var(--text-muted);font-size:14px;">Stay on top of recurring payments</p></div>
+      <button class="btn btn-primary">+ Add Bill</button>
+    </div>
+    <div class="alert alert-warn">⚠️ <strong>Rent ($1,500)</strong> is due in 7 days — Jun 25, 2025</div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Upcoming Bills</div>
+        <div class="bill-item"><div class="bill-left"><div class="bill-icon" style="background:#fef2f2;">🏠</div><div><div class="bill-name">Rent</div><div class="bill-due">Due Jun 25 · Monthly</div></div></div><div><div class="bill-amount" style="color:var(--danger)">$1,500</div><span class="tag tag-red">Due Soon</span></div></div>
+        <div class="bill-item"><div class="bill-left"><div class="bill-icon" style="background:#eff6ff;">📺</div><div><div class="bill-name">Netflix</div><div class="bill-due">Due Jun 28 · Monthly</div></div></div><div><div class="bill-amount">$15.99</div><span class="tag tag-blue">Upcoming</span></div></div>
+        <div class="bill-item"><div class="bill-left"><div class="bill-icon" style="background:#fffbeb;">⚡</div><div><div class="bill-name">Electric Bill</div><div class="bill-due">Due Jul 1 · Monthly</div></div></div><div><div class="bill-amount">$120.00</div><span class="tag tag-blue">Upcoming</span></div></div>
+        <div class="bill-item"><div class="bill-left"><div class="bill-icon" style="background:#f0fdf4;">🌐</div><div><div class="bill-name">Internet</div><div class="bill-due">Due Jul 3 · Monthly</div></div></div><div><div class="bill-amount">$60.00</div><span class="tag tag-blue">Upcoming</span></div></div>
+        <div class="bill-item"><div class="bill-left"><div class="bill-icon" style="background:#faf5ff;">🏋️</div><div><div class="bill-name">Gym Membership</div><div class="bill-due">Due Jul 5 · Monthly</div></div></div><div><div class="bill-amount">$45.00</div><span class="tag tag-blue">Upcoming</span></div></div>
+        <div class="bill-item"><div class="bill-left"><div class="bill-icon" style="background:#f0fdf4;">🎵</div><div><div class="bill-name">Spotify</div><div class="bill-due">Due Jul 8 · Monthly</div></div></div><div><div class="bill-amount">$9.99</div><span class="tag tag-blue">Upcoming</span></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Total Monthly Bills</div>
+        <div style="text-align:center;padding:20px 0;">
+          <div style="font-size:42px;font-weight:900;color:var(--primary)">$1,750.98</div>
+          <div style="color:var(--text-muted);font-size:14px;margin-top:6px;">6 recurring bills this month</div>
+        </div>
+        <div class="chart-wrap" style="height:180px"><canvas id="billsChart"></canvas></div>
+        <div class="alert alert-info" style="margin-top:14px;">💡 Set up Auto-Pay for your recurring bills to never miss a payment!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── REPORTS ── -->
+  <div id="page-reports" class="page">
+    <div class="topbar">
+      <div><h2>Reports & Insights</h2><p style="color:var(--text-muted);font-size:14px;">Deep-dive into your financial health</p></div>
+      <button class="btn btn-primary">⬇ Export PDF</button>
+    </div>
+    <div class="three-col" style="margin-bottom:24px;">
+      <div class="card" style="text-align:center;">
+        <div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;">Savings Rate</div>
+        <div style="font-size:36px;font-weight:900;color:var(--success);margin:8px 0">38%</div>
+        <div style="font-size:12px;color:var(--text-muted)">Excellent! Aim for 20%+</div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;">Debt-to-Income</div>
+        <div style="font-size:36px;font-weight:900;color:var(--warning);margin:8px 0">22%</div>
+        <div style="font-size:12px;color:var(--text-muted)">Good — below 36% threshold</div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;">Financial Health Score</div>
+        <div style="font-size:36px;font-weight:900;color:var(--primary);margin:8px 0">78/100</div>
+        <div style="font-size:12px;color:var(--text-muted)">Very Good — Keep it up! 🎯</div>
+      </div>
+    </div>
+    <div class="card chart-full">
+      <div class="card-title">Year-at-a-Glance: Income vs Expenses vs Savings</div>
+      <div class="chart-wrap" style="height:260px"><canvas id="yearChart"></canvas></div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Monthly Spending Trend</div>
+        <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">💡 AI Insights</div>
+        <div class="tips-list">
+          <div class="tip"><div class="tip-title">🍽️ Dining Out Spending Up 18%</div><div class="tip-text">You spent $340 on dining this month — 18% more than last month. Consider meal prepping 2x/week to save ~$80/month.</div></div>
+          <div class="tip"><div class="tip-title">💰 Great Savings Month!</div><div class="tip-text">You saved 38% of your income — well above the recommended 20%. At this rate, your Emergency Fund goal will be complete by September!</div></div>
+          <div class="tip"><div class="tip-title">📊 Entertainment Budget Warning</div><div class="tip-text">82% of your entertainment budget used with 18 days left. You have $68 remaining — be mindful of streaming subscriptions.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── LEARN ── -->
+  <div id="page-learn" class="page">
+    <div class="topbar">
+      <div><h2>Financial Education</h2><p style="color:var(--text-muted);font-size:14px;">Learn, grow, and take control of your finances</p></div>
+    </div>
+    <div class="three-col">
+      <div class="card">
+        <div style="font-size:28px;margin-bottom:10px">📘</div>
+        <div style="font-weight:800;font-size:15px;margin-bottom:6px">The 50/30/20 Budget Rule</div>
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.6;margin-bottom:14px">Allocate 50% of income to needs, 30% to wants, and 20% to savings. A simple yet powerful framework for financial balance.</div>
+        <span class="tag tag-blue">Budgeting</span>
+      </div>
+      <div class="card">
+        <div style="font-size:28px;margin-bottom:10px">💹</div>
+        <div style="font-weight:800;font-size:15px;margin-bottom:6px">Investing Basics for Beginners</div>
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.6;margin-bottom:14px">Learn about index funds, ETFs, compound interest, and how starting early can dramatically impact your wealth over time.</div>
+        <span class="tag tag-purple">Investing</span>
+      </div>
+      <div class="card">
+        <div style="font-size:28px;margin-bottom:10px">🏦</div>
+        <div style="font-weight:800;font-size:15px;margin-bottom:6px">Building Your Emergency Fund</div>
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.6;margin-bottom:14px">Why every household needs 3–6 months of expenses saved, where to keep it, and how to build it systematically.</div>
+        <span class="tag tag-green">Savings</span>
+      </div>
+      <div class="card">
+        <div style="font-size:28px;margin-bottom:10px">💳</div>
+        <div style="font-weight:800;font-size:15px;margin-bottom:6px">Credit Score Improvement Tips</div>
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.6;margin-bottom:14px">Understand what affects your credit score, how to dispute errors, and actionable steps to improve your rating in 90 days.</div>
+        <span class="tag tag-orange">Credit</span>
+      </div>
+      <div class="card">
+        <div style="font-size:28px;margin-bottom:10px">🧾</div>
+        <div style="font-weight:800;font-size:15px;margin-bottom:6px">Tax Planning Strategies</div>
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.6;margin-bottom:14px">Maximize deductions, understand tax brackets, and plan contributions to reduce your taxable income legally and effectively.</div>
+        <span class="tag tag-red">Taxes</span>
+      </div>
+      <div class="card">
+        <div style="font-size:28px;margin-bottom:10px">🏠</div>
+        <div style="font-weight:800;font-size:15px;margin-bottom:6px">Rent vs Buy: The Real Math</div>
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.6;margin-bottom:14px">A data-driven breakdown of the true costs of renting vs. buying a home, factoring in opportunity cost and local market conditions.</div>
+        <span class="tag tag-blue">Real Estate</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BANK ACCOUNTS ── -->
+  <div id="page-banks" class="page">
+    <div class="topbar">
+      <div><h2>Bank Accounts</h2><p style="color:var(--text-muted);font-size:14px;">Connect your accounts for automatic transaction sync</p></div>
+      <button class="btn btn-primary" onclick="openConnectModal()">+ Connect New Bank</button>
+    </div>
+
+    <div class="alert alert-info">🔒 <strong>Bank-level security:</strong> We use Plaid's encrypted, read-only connection. We never see or store your banking credentials.</div>
+
+    <!-- Connected Accounts -->
+    <div class="card" style="margin-bottom:24px;">
+      <div class="card-title">Connected Accounts <span class="tag tag-green" style="font-size:11px;">2 Active</span></div>
+      <div style="display:flex;flex-direction:column;gap:0;">
+        <div class="bill-item">
+          <div class="bill-left">
+            <div class="bill-icon" style="background:#eff6ff;font-size:22px;">🏛️</div>
+            <div>
+              <div class="bill-name">Chase Bank <span class="tag tag-green" style="margin-left:8px;font-size:10px;">✓ Synced</span></div>
+              <div class="bill-due">Checking ••••4821 · Savings ••••9203 · Last sync: 2 min ago</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:13px;color:var(--text-muted);">847 transactions</span>
+            <button class="btn btn-outline" style="padding:6px 12px;font-size:12px;" onclick="simulateSync('Chase')">↻ Sync Now</button>
+            <button style="background:#fee2e2;color:#b91c1c;border:none;padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer;">Disconnect</button>
+          </div>
+        </div>
+        <div class="bill-item">
+          <div class="bill-left">
+            <div class="bill-icon" style="background:#f0fdf4;font-size:22px;">💳</div>
+            <div>
+              <div class="bill-name">American Express <span class="tag tag-green" style="margin-left:8px;font-size:10px;">✓ Synced</span></div>
+              <div class="bill-due">Credit Card ••••3047 · Last sync: 15 min ago</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:13px;color:var(--text-muted);">312 transactions</span>
+            <button class="btn btn-outline" style="padding:6px 12px;font-size:12px;" onclick="simulateSync('Amex')">↻ Sync Now</button>
+            <button style="background:#fee2e2;color:#b91c1c;border:none;padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer;">Disconnect</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sync Stats -->
+    <div class="three-col" style="margin-bottom:24px;">
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#f0fdf4;">🔄</div>
+        <div class="kpi-label">Last Full Sync</div>
+        <div class="kpi-value" style="font-size:20px;">2 min ago</div>
+        <div class="kpi-change up">● Auto-sync active</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#eff6ff;">📥</div>
+        <div class="kpi-label">Transactions Imported</div>
+        <div class="kpi-value" style="font-size:20px;">1,159</div>
+        <div class="kpi-change up">+23 this week</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#faf5ff;">🏦</div>
+        <div class="kpi-label">Banks Connected</div>
+        <div class="kpi-value" style="font-size:20px;">2 / 5</div>
+        <div class="kpi-change" style="color:var(--primary);">3 slots remaining</div>
+      </div>
+    </div>
+
+    <!-- Connect More Banks -->
+    <div class="card" style="margin-bottom:24px;">
+      <div class="card-title">Popular Banks to Connect</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;">
+        <div class="bank-tile" onclick="openConnectModal()" style="border:1.5px solid var(--border);border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='#6366f1';this.style.background='#f5f3ff'" onmouseout="this.style.borderColor='var(--border)';this.style.background='#fff'">
+          <div style="font-size:28px;margin-bottom:6px;">🏛️</div><div style="font-weight:700;font-size:13px;">Chase</div><div style="font-size:11px;color:var(--text-muted);">JPMorgan Chase Bank</div>
+        </div>
+        <div class="bank-tile" onclick="openConnectModal()" style="border:1.5px solid var(--border);border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='#6366f1';this.style.background='#f5f3ff'" onmouseout="this.style.borderColor='var(--border)';this.style.background='#fff'">
+          <div style="font-size:28px;margin-bottom:6px;">🏦</div><div style="font-weight:700;font-size:13px;">Bank of America</div><div style="font-size:11px;color:var(--text-muted);">Personal & Business</div>
+        </div>
+        <div class="bank-tile" onclick="openConnectModal()" style="border:1.5px solid var(--border);border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='#6366f1';this.style.background='#f5f3ff'" onmouseout="this.style.borderColor='var(--border)';this.style.background='#fff'">
+          <div style="font-size:28px;margin-bottom:6px;">💼</div><div style="font-weight:700;font-size:13px;">Wells Fargo</div><div style="font-size:11px;color:var(--text-muted);">Checking & Savings</div>
+        </div>
+        <div class="bank-tile" onclick="openConnectModal()" style="border:1.5px solid var(--border);border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='#6366f1';this.style.background='#f5f3ff'" onmouseout="this.style.borderColor='var(--border)';this.style.background='#fff'">
+          <div style="font-size:28px;margin-bottom:6px;">🏧</div><div style="font-weight:700;font-size:13px;">Citibank</div><div style="font-size:11px;color:var(--text-muted);">All account types</div>
+        </div>
+        <div class="bank-tile" onclick="openConnectModal()" style="border:1.5px solid var(--border);border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='#6366f1';this.style.background='#f5f3ff'" onmouseout="this.style.borderColor='var(--border)';this.style.background='#fff'">
+          <div style="font-size:28px;margin-bottom:6px;">💳</div><div style="font-weight:700;font-size:13px;">Capital One</div><div style="font-size:11px;color:var(--text-muted);">Cards & Banking</div>
+        </div>
+        <div class="bank-tile" onclick="openConnectModal()" style="border:1.5px solid var(--border);border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='#6366f1';this.style.background='#f5f3ff'" onmouseout="this.style.borderColor='var(--border)';this.style.background='#fff'">
+          <div style="font-size:28px;margin-bottom:6px;">🌐</div><div style="font-weight:700;font-size:13px;">US Bank</div><div style="font-size:11px;color:var(--text-muted);">All account types</div>
+        </div>
+        <div class="bank-tile" onclick="openConnectModal()" style="border:1.5px solid var(--border);border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='#6366f1';this.style.background='#f5f3ff'" onmouseout="this.style.borderColor='var(--border)';this.style.background='#fff'">
+          <div style="font-size:28px;margin-bottom:6px;">📱</div><div style="font-weight:700;font-size:13px;">Ally Bank</div><div style="font-size:11px;color:var(--text-muted);">Online Banking</div>
+        </div>
+        <div class="bank-tile" onclick="openConnectModal()" style="border:1.5px solid var(--border);border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='#6366f1';this.style.background='#f5f3ff'" onmouseout="this.style.borderColor='var(--border)';this.style.background='#fff'">
+          <div style="font-size:28px;margin-bottom:6px;">🔍</div><div style="font-weight:700;font-size:13px;">Search All 11,000+</div><div style="font-size:11px;color:var(--text-muted);">via Plaid network</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Security explainer -->
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">🔐 How We Protect Your Data</div>
+        <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
+          <div style="display:flex;gap:10px;"><span style="font-size:18px;">🔑</span><div><strong>No credential storage</strong><br><span style="color:var(--text-muted);">We never see or store your bank username or password. Plaid's encrypted Link handles login directly.</span></div></div>
+          <div style="display:flex;gap:10px;"><span style="font-size:18px;">👁️</span><div><strong>Read-only access</strong><br><span style="color:var(--text-muted);">We can only read your transactions and balances. We cannot move money or make changes.</span></div></div>
+          <div style="display:flex;gap:10px;"><span style="font-size:18px;">🛡️</span><div><strong>AES-256 encryption</strong><br><span style="color:var(--text-muted);">Your access tokens are encrypted at rest using AES-256-GCM. Even our engineers can't read them.</span></div></div>
+          <div style="display:flex;gap:10px;"><span style="font-size:18px;">✂️</span><div><strong>Revoke anytime</strong><br><span style="color:var(--text-muted);">Disconnect any bank instantly. We immediately delete your tokens from our servers.</span></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">⚡ Sync Settings</div>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div>
+            <label style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);display:block;margin-bottom:6px;">Sync Frequency</label>
+            <select style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;">
+              <option>Every 15 minutes (Real-time webhook)</option>
+              <option>Every hour</option>
+              <option>Every 6 hours</option>
+              <option>Daily at midnight</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);display:block;margin-bottom:6px;">Auto-categorize transactions</label>
+            <select style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;">
+              <option>✅ Enabled (using Plaid categories)</option>
+              <option>Disabled — I'll categorize manually</option>
+            </select>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
+            <label style="display:flex;justify-content:space-between;">Notify on new transactions <input type="checkbox" checked style="width:auto"/></label>
+            <label style="display:flex;justify-content:space-between;">Notify on large transactions (>$200) <input type="checkbox" checked style="width:auto"/></label>
+            <label style="display:flex;justify-content:space-between;">Include pending transactions <input type="checkbox" checked style="width:auto"/></label>
+          </div>
+          <button class="btn btn-primary" style="width:100%">Save Sync Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SETTINGS ── -->
+  <div id="page-settings" class="page">
+    <div class="topbar"><div><h2>Settings</h2><p style="color:var(--text-muted);font-size:14px;">Manage your account and preferences</p></div></div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">👤 Profile</div>
+        <div class="form-row"><label>Full Name</label><input type="text" value="Jane Doe"/></div>
+        <div class="form-row"><label>Email</label><input type="email" value="jane.doe@email.com"/></div>
+        <div class="form-row"><label>Currency</label><select><option>USD ($)</option><option>EUR (€)</option><option>GBP (£)</option></select></div>
+        <button class="btn btn-primary" style="width:100%">Save Changes</button>
+      </div>
+      <div class="card">
+        <div class="card-title">🔐 Security</div>
+        <div class="alert alert-success">✅ Two-Factor Authentication is enabled</div>
+        <div class="form-row"><label>Change Password</label><input type="password" placeholder="Current password"/></div>
+        <div class="form-row"><input type="password" placeholder="New password"/></div>
+        <div class="form-row"><input type="password" placeholder="Confirm new password"/></div>
+        <button class="btn btn-primary" style="width:100%">Update Password</button>
+      </div>
+      <div class="card">
+        <div class="card-title">🔔 Notifications</div>
+        <div style="display:flex;flex-direction:column;gap:14px;font-size:14px;">
+          <label style="display:flex;justify-content:space-between;align-items:center;">Bill Reminders <input type="checkbox" checked style="width:auto"/></label>
+          <label style="display:flex;justify-content:space-between;align-items:center;">Budget Alerts <input type="checkbox" checked style="width:auto"/></label>
+          <label style="display:flex;justify-content:space-between;align-items:center;">Savings Milestones <input type="checkbox" checked style="width:auto"/></label>
+          <label style="display:flex;justify-content:space-between;align-items:center;">Weekly Reports <input type="checkbox" style="width:auto"/></label>
+          <label style="display:flex;justify-content:space-between;align-items:center;">Promotional Offers <input type="checkbox" style="width:auto"/></label>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">⭐ Subscription</div>
+        <div style="background:linear-gradient(135deg,#6366f1,#818cf8);border-radius:12px;padding:20px;color:#fff;margin-bottom:14px;">
+          <div style="font-size:18px;font-weight:800;margin-bottom:4px;">Premium Plan</div>
+          <div style="font-size:13px;opacity:.85;">Active until Dec 31, 2025</div>
+          <div style="font-size:28px;font-weight:900;margin:10px 0;">$9.99<span style="font-size:14px;font-weight:500">/month</span></div>
+        </div>
+        <div style="font-size:13px;color:var(--text-muted);display:flex;flex-direction:column;gap:6px;">
+          <div>✅ Unlimited transactions</div>
+          <div>✅ AI-powered insights</div>
+          <div>✅ Detailed reports & exports</div>
+          <div>✅ Bank account sync</div>
+          <div>✅ Priority support</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Bank Connect Modal -->
+<div class="modal-backdrop" id="connect-modal">
+  <div class="modal" style="width:500px;">
+    <!-- Step 1: Choose Bank -->
+    <div id="connect-step-1">
+      <h3>🏦 Connect Your Bank</h3>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:18px;">Powered by Plaid — bank-level security, read-only access</p>
+      <div class="form-row"><label>Search your bank</label><input type="text" placeholder="e.g. Chase, Wells Fargo, Ally..."/></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+        <div onclick="selectBank('Chase Bank','🏛️')" style="border:1.5px solid var(--border);border-radius:10px;padding:14px;text-align:center;cursor:pointer;" onmouseover="this.style.borderColor='#6366f1'" onmouseout="this.style.borderColor='var(--border)'">
+          <div style="font-size:24px">🏛️</div><div style="font-weight:600;font-size:13px;margin-top:4px">Chase</div>
+        </div>
+        <div onclick="selectBank('Bank of America','🏦')" style="border:1.5px solid var(--border);border-radius:10px;padding:14px;text-align:center;cursor:pointer;" onmouseover="this.style.borderColor='#6366f1'" onmouseout="this.style.borderColor='var(--border)'">
+          <div style="font-size:24px">🏦</div><div style="font-weight:600;font-size:13px;margin-top:4px">Bank of America</div>
+        </div>
+        <div onclick="selectBank('Wells Fargo','💼')" style="border:1.5px solid var(--border);border-radius:10px;padding:14px;text-align:center;cursor:pointer;" onmouseover="this.style.borderColor='#6366f1'" onmouseout="this.style.borderColor='var(--border)'">
+          <div style="font-size:24px">💼</div><div style="font-weight:600;font-size:13px;margin-top:4px">Wells Fargo</div>
+        </div>
+        <div onclick="selectBank('Capital One','💳')" style="border:1.5px solid var(--border);border-radius:10px;padding:14px;text-align:center;cursor:pointer;" onmouseover="this.style.borderColor='#6366f1'" onmouseout="this.style.borderColor='var(--border)'">
+          <div style="font-size:24px">💳</div><div style="font-weight:600;font-size:13px;margin-top:4px">Capital One</div>
+        </div>
+      </div>
+      <div style="text-align:center;font-size:12px;color:var(--text-muted);">+ 11,000 more banks available · <a href="#" style="color:var(--primary);">View all</a></div>
+      <div class="modal-actions" style="margin-top:16px;"><button class="btn btn-outline" onclick="closeConnectModal()">Cancel</button></div>
+    </div>
+    <!-- Step 2: Credentials (simulated) -->
+    <div id="connect-step-2" style="display:none">
+      <div style="text-align:center;margin-bottom:16px;">
+        <span id="selected-bank-icon" style="font-size:36px;"></span>
+        <h3 style="margin-top:8px;">Sign in to <span id="selected-bank-name"></span></h3>
+        <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">🔒 Secured by Plaid — we never see your credentials</p>
+      </div>
+      <div class="form-row"><label>Online Banking Username</label><input type="text" placeholder="Username"/></div>
+      <div class="form-row"><label>Password</label><input type="password" placeholder="Password"/></div>
+      <div class="alert alert-info" style="margin-bottom:14px;">Your credentials go directly to your bank via Plaid's encrypted connection. MyFinance Buddy cannot read them.</div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="document.getElementById('connect-step-2').style.display='none';document.getElementById('connect-step-1').style.display='block'">← Back</button>
+        <button class="btn btn-primary" onclick="simulateConnect()">🔐 Connect Securely</button>
+      </div>
+    </div>
+    <!-- Step 3: Syncing progress -->
+    <div id="connect-step-3" style="display:none;text-align:center;padding:10px 0;">
+      <div style="font-size:40px;margin-bottom:12px;">🔄</div>
+      <h3>Syncing your accounts...</h3>
+      <p id="sync-status-label" style="font-size:13px;color:var(--text-muted);margin:10px 0 16px;">Authenticating securely...</p>
+      <div style="background:var(--border);border-radius:99px;height:10px;overflow:hidden;">
+        <div id="sync-progress-bar" style="height:10px;border-radius:99px;background:linear-gradient(90deg,#6366f1,#22c55e);width:0%;transition:width 0.6s ease;"></div>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted);margin-top:10px;">Please wait — this usually takes 5–10 seconds</p>
+    </div>
+  </div>
+</div>
+
+<!-- Add Transaction Modal -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <h3>➕ Add Transaction</h3>
+    <div class="form-row"><label>Description</label><input type="text" placeholder="e.g. Grocery Shopping"/></div>
+    <div class="form-row"><label>Amount ($)</label><input type="number" placeholder="0.00"/></div>
+    <div class="form-row"><label>Type</label><select><option>Expense</option><option>Income</option></select></div>
+    <div class="form-row"><label>Category</label>
+      <select>
+        <option>Groceries</option><option>Dining</option><option>Entertainment</option>
+        <option>Bills</option><option>Transport</option><option>Health</option>
+        <option>Shopping</option><option>Income</option><option>Other</option>
+      </select>
+    </div>
+    <div class="form-row"><label>Date</label><input type="date" value="2025-06-20"/></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal()">Add Transaction</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showPage(id, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    if(el) {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      el.classList.add('active');
+    }
+    if(id==='budget') setTimeout(initBudgetChart,50);
+    if(id==='savings') setTimeout(initSavingsChart,50);
+    if(id==='bills') setTimeout(initBillsChart,50);
+    if(id==='reports') setTimeout(initReportsCharts,50);
+  }
+
+  function openModal() { document.getElementById('modal').classList.add('open'); }
+  function closeModal() { document.getElementById('modal').classList.remove('open'); }
+  document.getElementById('modal').addEventListener('click', e => { if(e.target===document.getElementById('modal')) closeModal(); });
+
+  // ── Bank Connect Modal ──
+  function openConnectModal() {
+    document.getElementById('connect-modal').classList.add('open');
+    document.getElementById('connect-step-1').style.display='block';
+    document.getElementById('connect-step-2').style.display='none';
+    document.getElementById('connect-step-3').style.display='none';
+  }
+  function closeConnectModal() { document.getElementById('connect-modal').classList.remove('open'); }
+  document.getElementById('connect-modal').addEventListener('click', e => { if(e.target===document.getElementById('connect-modal')) closeConnectModal(); });
+
+  function selectBank(name, icon) {
+    document.getElementById('connect-step-1').style.display='none';
+    document.getElementById('connect-step-2').style.display='block';
+    document.getElementById('selected-bank-name').textContent = name;
+    document.getElementById('selected-bank-icon').textContent = icon;
+  }
+
+  function simulateConnect() {
+    document.getElementById('connect-step-2').style.display='none';
+    document.getElementById('connect-step-3').style.display='block';
+    let pct = 0;
+    const bar = document.getElementById('sync-progress-bar');
+    const lbl = document.getElementById('sync-status-label');
+    const steps = ['🔐 Authenticating securely...','📡 Fetching account list...','📥 Importing transactions...','🏷️ Auto-categorizing...','✅ All done!'];
+    let si = 0;
+    const iv = setInterval(() => {
+      pct += 20;
+      bar.style.width = pct + '%';
+      if(si < steps.length) lbl.textContent = steps[si++];
+      if(pct >= 100) {
+        clearInterval(iv);
+        setTimeout(() => { closeConnectModal(); alert('🎉 Bank connected! 347 transactions imported and categorized automatically.'); }, 600);
+      }
+    }, 700);
+  }
+
+  function simulateSync(bank) {
+    alert('🔄 Syncing ' + bank + '... New transactions will appear shortly.');
+  }
+
+  // ── Dashboard Charts ──
+  const months = ['Jan','Feb','Mar','Apr','May','Jun'];
+  new Chart(document.getElementById('lineChart'), {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [
+        { label: 'Income', data: [7200,7800,8000,7500,8100,8450], borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.08)', fill: true, tension: 0.4, pointRadius: 4, pointBackgroundColor: '#22c55e' },
+        { label: 'Expenses', data: [5100,5400,5600,4900,5000,5230], borderColor: '#f97316', backgroundColor: 'rgba(249,115,22,0.08)', fill: true, tension: 0.4, pointRadius: 4, pointBackgroundColor: '#f97316' }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: false, min: 4000, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
+  });
+
+  new Chart(document.getElementById('doughnutChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Rent','Groceries','Dining','Entertainment','Transport','Health','Shopping'],
+      datasets: [{ data: [1500,420,340,272,180,95,310], backgroundColor: ['#6366f1','#22c55e','#f97316','#f59e0b','#06b6d4','#ec4899','#8b5cf6'], borderWidth: 0, hoverOffset: 6 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } }, cutout: '65%' }
+  });
+
+  // ── Budget chart ──
+  function initBudgetChart() {
+    const el = document.getElementById('budgetDonut');
+    if(!el || el._chart) return;
+    el._chart = new Chart(el, {
+      type: 'doughnut',
+      data: { labels: ['Used','Remaining'], datasets: [{ data: [3117,613], backgroundColor: ['#6366f1','#e2e8f0'], borderWidth: 0, cutout: '70%' }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+  }
+
+  // ── Savings chart ──
+  function initSavingsChart() {
+    const el = document.getElementById('savingsBar');
+    if(!el || el._chart) return;
+    el._chart = new Chart(el, {
+      type: 'bar',
+      data: {
+        labels: ['Jan','Feb','Mar','Apr','May','Jun'],
+        datasets: [
+          { label: 'Vacation', data: [500,800,1100,1400,1700,2000], backgroundColor: '#6366f1', borderRadius: 6 },
+          { label: 'Emergency', data: [5000,6000,7000,7500,8000,8500], backgroundColor: '#22c55e', borderRadius: 6 },
+          { label: 'New Car', data: [1000,1500,2200,2800,3500,4200], backgroundColor: '#f59e0b', borderRadius: 6 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { x: { grid: { display: false } }, y: { grid: { color: '#f1f5f9' } } } }
+    });
+  }
+
+  // ── Bills chart ──
+  function initBillsChart() {
+    const el = document.getElementById('billsChart');
+    if(!el || el._chart) return;
+    el._chart = new Chart(el, {
+      type: 'bar',
+      data: {
+        labels: ['Rent','Electric','Internet','Netflix','Gym','Spotify'],
+        datasets: [{ label: 'Amount', data: [1500,120,60,15.99,45,9.99], backgroundColor: ['#6366f1','#f97316','#22c55e','#ec4899','#06b6d4','#f59e0b'], borderRadius: 8 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { grid: { color: '#f1f5f9' } } } }
+    });
+  }
+
+  // ── Reports charts ──
+  function initReportsCharts() {
+    const y1 = document.getElementById('yearChart');
+    const y2 = document.getElementById('trendChart');
+    if(!y1 || y1._chart) return;
+    const allMonths = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const income = [7200,7800,8000,7500,8100,8450,null,null,null,null,null,null];
+    const expenses = [5100,5400,5600,4900,5000,5230,null,null,null,null,null,null];
+    const savings = [2100,2400,2400,2600,3100,3220,null,null,null,null,null,null];
+    y1._chart = new Chart(y1, {
+      type: 'bar',
+      data: { labels: allMonths, datasets: [
+        { label: 'Income', data: income, backgroundColor: '#22c55e', borderRadius: 6 },
+        { label: 'Expenses', data: expenses, backgroundColor: '#f97316', borderRadius: 6 },
+        { label: 'Savings', data: savings, backgroundColor: '#6366f1', borderRadius: 6 }
+      ]},
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { x: { grid: { display: false } }, y: { grid: { color: '#f1f5f9' }, beginAtZero: true } } }
+    });
+    y2._chart = new Chart(y2, {
+      type: 'line',
+      data: { labels: months, datasets: [
+        { label: 'Net Worth', data: [18000,20400,22800,25400,28500,31720], borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.1)', fill: true, tension: 0.4, pointRadius: 5 }
+      ]},
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { x: { grid: { display: false } }, y: { grid: { color: '#f1f5f9' }, beginAtZero: false } } }
+    });
+  }
+</script>
+</body>
+</html>
